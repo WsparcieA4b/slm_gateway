@@ -11,16 +11,13 @@ module.exports = {
       name: 'slm-gateway',
       cwd: __dirname,
       script: 'app.js',
-
       // Same as `npm start`: load .env natively (no dotenv, no npm wrapper process in between).
       node_args: '--env-file-if-exists=.env',
-
       // Single fork-mode process on purpose:
       //  - the rate limiter is in-memory, so cluster mode would multiply every key's limit by N;
       //  - the gateway only proxies/streams I/O, the bottleneck is inference on vllm-mlx, not Node.
       exec_mode: 'fork',
       instances: 1,
-
       env: {
         // also drops the duplicate dev Console transport in src/logger.js
         NODE_ENV: 'production',
@@ -36,12 +33,11 @@ module.exports = {
       min_uptime: '10s',
       max_restarts: 20,
       max_memory_restart: '10G',
-
       watch: false,
 
       // stdout/stderr captured by pm2; winston additionally writes logs/combined.log itself.
-      out_file: 'logs/gateway.log',
-      error_file: 'logs/gateway.err',
+      out_file: 'logs/slm_gateway.log',
+      error_file: 'logs/slm_gateway.err',
       log_date_format: 'YYYY-MM-DD HH:mm:ss.SSS',
       merge_logs: true,
     },
