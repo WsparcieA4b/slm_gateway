@@ -1,0 +1,27 @@
+
+Tenm model wg Gemini jest najlepszy do tekstu:
+
+~4,0–4,5 GB	Ten sam lekki model, ale w wyższej precyzji (8-bit). 
+Dobry kompromis, jeśli zależy Ci na nieco lepszym rozumieniu niuansów językowych (PL/EN) 
+bez schodzenia w wolniejszy model 7B/9B.
+
+#Komenda do pobrania/uruchomienia
+
+llama-server -hf Qwen/Qwen2.5-3B-Instruct-GGUF:Q8_0 \
+  --host 127.0.0.1 \
+  --port 8080 \
+  -c 4096
+
+
+#Instalcja na UBUNTU
+llama-server \
+  -m /opt/models/qwen2.5-7b-instruct-q4_k_m.gguf \
+  --host 127.0.0.1 \
+  --port 8080 \
+  -c 4096 \
+  -t 6 \
+  -ngl 0 \
+  --alias qwen-local
+
+  
+
