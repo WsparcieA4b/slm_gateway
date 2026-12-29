@@ -17,4 +17,9 @@ set -euo pipefail
 # Maksimum jakości w budżecie 10 GB. Wyraźnie lepiej radzi sobie ze złożonymi opisami awarii i rozróżnianiem priorytetów (medium vs high),
 # ale na 6-rdzeniowym CPU będzie zauważalnie wolniejszy niż klasa 3B.
 # Dla Qwen3.5-9B w GGUF korzysta się ze sprawdzonych repozytoriów kwantyzacji społecznościowych/oficjalnych
-exec llama-server -hf lmstudio-community/Qwen3.5-9B-GGUF:Q4_K_M --alias qwen-local --host 127.0.0.1 --port 8080 --ctx-size 8192
+#exec llama-server -hf lmstudio-community/Qwen3.5-9B-GGUF:Q4_K_M --alias qwen-local --host 127.0.0.1 --port 8080 --ctx-size 8192
+
+
+#doradzony prze Clauda jako mniejszy ($B zamiast 9B)
+#do sprawdzenia ...
+exec llama-server -hf bartowski/Qwen_Qwen3.5-4B-GGUF:Q4_K_M --alias qwen-local --host 127.0.0.1 --port 8080 --ctx-size 8192  --threads 6 --parallel 1 --no-mmproj
