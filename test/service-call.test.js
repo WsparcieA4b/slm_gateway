@@ -21,7 +21,7 @@ before(async () => {
     for await (const chunk of req) body += chunk;
     lastRequest = { url: req.url, body: body && JSON.parse(body) };
     res.writeHead(reply.status, { 'content-type': 'application/json' });
-    res.end(JSON.stringify({ choices: [{ message: { content: reply.content } }] }));
+    res.end(JSON.stringify({ choices: [{ message: { content: reply.content }, logprobs: reply.logprobs }] }));
   });
   const upstreamPort = await listen(upstream);
 
@@ -63,7 +63,7 @@ test('returns the model verdict and forwards the email', async () => {
   reply = { status: 200, content: JSON.stringify(verdict) };
   const r = await post({ subject: 'Alarm', text: 'Maszyna stoi' });
   assert.equal(r.status, 200);
-  assert.deepEqual(await r.json(), { ...verdict, contact_name: null, contact_phone: null });
+  assert.deepEqual(await r.json(), { ...verdict, contact_name: null, contact_phone: null, ai_confidence: null });
   assert.equal(lastRequest.url, '/v1/chat/completions');
   assert.match(lastRequest.body.messages[1].content, /Alarm[\s\S]*Maszyna stoi/);
 });
@@ -71,6 +71,16 @@ test('returns the model verdict and forwards the email', async () => {
 test('forces priority none when it is not a service call', async () => {
   reply = { status: 200, content: '{"is_service_call":false,"priority":"high","reason":"Reklama"}' };
   assert.equal((await (await post({ text: 'Promocja' })).json()).priority, 'none');
+});
+
+test('ai_confidence is the probability of the chosen is_service_call value', async () => {
+  const top = (...pairs) => pairs.map(([token, p]) => ({ token, logprob: Math.log(p) }));
+  const content = ['{"reason":"', 'true', '","is_service', '_call":', ' true', ',"priority":"low"}']
+    .map((token) => ({ token, logprob: 0, top_logprobs: [] }));
+  content[4].top_logprobs = top([' true', 0.5], ['true', 0.1], [' false', 0.2], ['null', 0.1]);
+  reply = { status: 200, content: content.map((t) => t.token).join(''), logprobs: { content } };
+  assert.equal((await (await post({ text: 'x' })).json()).ai_confidence, 0.75);
+  assert.equal(lastRequest.body.logprobs, true);
 });
 
 test('shortens an overlong reason instead of rejecting it', async () => {

@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from "zod";
 import { UPSTREAM_URL, MODEL_NAME, TIMEOUT_MS } from '../helpers/settings.js'
 import { verifiedName, verifiedPhone } from '../helpers/contact.js'
+import { serviceCallConfidence } from '../helpers/confidence.js'
 import { queue } from '../services/model.service.js'
 export const modelsRouter = Router();
 
@@ -61,6 +62,8 @@ modelsRouter.post("/api/service-call", async (req, res) => {
                     temperature: 0,
                     max_tokens: 400, // zapas, zeby JSON nie zostal uciety w polowie
                     response_format: { type: "json_object" },
+                    logprobs: true, // potrzebne do ai_confidence
+                    top_logprobs: 10,
                     // Qwen3+ domyslnie "mysli" i zuzywa caly max_tokens przed JSON-em; starsze modele to ignoruja
                     chat_template_kwargs: { enable_thinking: false },
                     messages: [
@@ -92,6 +95,7 @@ modelsRouter.post("/api/service-call", async (req, res) => {
             priority: out.data.is_service_call ? out.data.priority : "none",
             contact_name: verifiedName(out.data.contact_name, source),
             contact_phone: verifiedPhone(out.data.contact_phone, source),
+            ai_confidence: serviceCallConfidence(completion),
         };
 
         res.json(result);
